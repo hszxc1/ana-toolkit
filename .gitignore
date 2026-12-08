@@ -1,0 +1,19 @@
+# 构建产物
+*.exe
+ANA-Toolkit
+ANA-Toolkit.exe
+
+# 真实工具包（体积过大，且属第三方 GPL 组件，不进仓库）
+# 仓库内保留的是占位 zip，见 assets/README.md
+!assets/tools/*.zip
+
+# 本地临时
+.build/
+*.log
+.DS_Store
+Thumbs.db
+
+# 占位资源要提交（编译依赖）
+!assets/ByPassBehinder.exe
+!assets/nuclei.zip
+!assets/nuclei-templates.zip

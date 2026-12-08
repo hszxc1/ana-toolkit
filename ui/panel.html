@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANA工具台 · 公开版</title>
+<style>
+  :root{
+    --bg:#070D14; --card:#0E1723; --card2:#101B28; --line:rgba(255,255,255,.08);
+    --text:#E6F0FA; --muted:#7C8FA5; --green:#3DDC97; --cyan:#38D6F5; --amber:#F2B33D;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(61,220,151,.10), transparent 60%),
+      radial-gradient(900px 500px at 90% 10%, rgba(56,214,245,.08), transparent 55%),
+      var(--bg);
+    color:var(--text); font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",system-ui,sans-serif;
+    min-height:100vh; padding:38px 28px 60px;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .brand h1{font-size:40px;letter-spacing:.26em;font-weight:600;line-height:1}
+  .brand .sub{margin-top:10px;color:var(--muted);font-size:12px;letter-spacing:.22em}
+  .brand .by{margin-top:8px;color:#7C8FA5;font-size:12px}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+    background:rgba(61,220,151,.10);border:1px solid rgba(61,220,151,.35);color:var(--green);
+    font-size:12.5px;letter-spacing:.06em
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:30px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px}
+  .cap{font-size:11px;color:var(--muted);letter-spacing:.16em;margin-bottom:12px}
+  .addr{
+    font-family:Consolas,"Cascadia Mono",monospace;font-size:17px;color:var(--green);
+    background:rgba(61,220,151,.06);border:1px solid rgba(61,220,151,.18);border-radius:12px;
+    padding:13px 14px;word-break:break-all
+  }
+  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button{
+    font-family:inherit;font-size:13px;color:var(--text);background:rgba(255,255,255,.05);
+    border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer;transition:.16s
+  }
+  button:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+  button.primary{
+    background:linear-gradient(90deg,var(--green),var(--cyan));border:none;color:#04221A;font-weight:600
+  }
+  button.primary:hover{filter:brightness(1.06)}
+  button.ghost-danger{color:#F17C7C;border-color:rgba(241,124,124,.3)}
+
+  .stat{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
+  .stat div{flex:1;min-width:100px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:22px;font-weight:600;letter-spacing:.02em}
+  .stat span{display:block;margin-top:4px;font-size:11px;color:var(--muted);letter-spacing:.1em}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    font-size:12.5px;padding:7px 11px;border-radius:9px;background:rgba(56,214,245,.07);
+    border:1px solid rgba(56,214,245,.20);color:#9FD9E8;font-family:Consolas,monospace
+  }
+  .chip.ext{background:rgba(242,179,61,.07);border-color:rgba(242,179,61,.22);color:#E8C58A}
+
+  .snippet{
+    margin-top:6px;background:#060B11;border:1px solid var(--line);border-radius:12px;padding:14px;
+    font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;line-height:1.75;color:#9FB6CC;
+    white-space:pre;overflow:auto
+  }
+  .k{color:var(--cyan)} .v{color:#B7E8C8}
+
+  .logs{margin-top:18px;max-height:280px;overflow:auto}
+  .log{display:grid;grid-template-columns:70px 1fr auto;gap:10px;font-size:12.5px;padding:7px 2px;border-bottom:1px dashed rgba(255,255,255,.06)}
+  .log .t{color:var(--muted);font-family:Consolas,monospace}
+  .log .m{color:#B9C9D8;font-family:Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .log .ms{color:#5C6E82;font-family:Consolas,monospace}
+  .ok{color:var(--green)} .bad{color:#F17C7C}
+
+  footer{margin-top:34px;text-align:center;color:#4A5868;font-size:11.5px;letter-spacing:.14em}
+  footer a{color:#6FD3A8;text-decoration:none;cursor:pointer}
+
+  .mask{position:fixed;inset:0;background:rgba(3,7,11,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .mask.show{display:flex}
+  .modal{
+    width:min(560px,92vw);background:#0E1723;border:1px solid rgba(255,255,255,.14);border-radius:22px;
+    padding:24px 26px 20px;box-shadow:0 30px 80px rgba(0,0,0,.6)
+  }
+  .modal .tag{font-size:10.5px;letter-spacing:.34em;color:var(--green)}
+  .modal p{font-size:14px;line-height:2.05;color:#D6E2EE;margin-top:14px;white-space:pre-wrap}
+  .modal .author{margin-top:16px;font-size:11px;color:#5C6E82;letter-spacing:.16em}
+  .modal .btns{margin-top:20px}
+  .modal .btns button{width:100%;padding:13px}
+  .modal.big{width:min(760px,94vw)}
+  .modal.big .body{max-height:62vh;overflow:auto;margin-top:14px;font-size:12.5px;line-height:1.95;color:#B4C6D6;white-space:pre-wrap}
+  .modal.big .body::-webkit-scrollbar{width:6px}
+  .modal.big .body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>ANA</h1>
+      <div class="sub">TOOLKIT · 公开版 · 本地 MCP 服务</div>
+      <div class="by">by 长安宁</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="badge"><i class="dot"></i><span id="state">运行中</span></div>
+      <div class="badge" style="background:rgba(56,214,245,.08);border-color:rgba(56,214,245,.3);color:var(--cyan)">v0.0.1</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <div class="cap">MCP 服务地址</div>
+      <div class="addr" id="addr">http://127.0.0.1:18765/mcp</div>
+      <div class="row">
+        <button class="primary" onclick="copyAddr()">复制地址</button>
+        <button onclick="openPanel('tools')">查看工具</button>
+        <button class="ghost-danger" onclick="shutdown()">停止服务</button>
+      </div>
+      <div class="stat">
+        <div><b id="s-tools">9</b><span>内置工具</span></div>
+        <div><b id="s-req">0</b><span>请求总数</span></div>
+        <div><b id="s-call">0</b><span>工具调用</span></div>
+        <div><b id="s-up">0s</b><span>运行时长</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cap">接进 MCP 客户端（JSON 片段）</div>
+      <div class="snippet" id="snippet"></div>
+      <div class="row"><button onclick="copySnippet()">复制配置</button></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px" id="tools">
+    <div class="cap">内置工具 · 无需安装任何依赖</div>
+    <div class="chips" id="toolChips"></div>
+    <div class="cap" style="margin-top:18px">本机外挂工具 · bin\ 目录检测</div>
+    <div class="chips" id="extChips"><span class="chip" style="opacity:.5">未检测到</span></div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="cap">实时请求日志</div>
+    <div class="logs" id="logs"></div>
+  </section>
+
+  <footer>
+    作者 · 长安宁　｜　<a onclick="openDisclaimer()">《免责声明》全文</a>　｜　公开版工具较少，需要 Pro 版请联系作者
+  </footer>
+</div>
+
+<div class="mask" id="announce">
+  <div class="modal">
+    <div class="tag">公 告</div>
+    <p>本工具为公开版，调用工具很少。
+想调用更多，请联系我获得 Pro 版。
+本工具面向渗透测试场景。
+声明：请勿用于任何违法行为。</p>
+    <div class="author">作者 · 长安宁</div>
+    <div class="btns"><button class="primary" onclick="closeAnnounce()">确 认</button></div>
+  </div>
+</div>
+
+<div class="mask" id="disclaimer">
+  <div class="modal big">
+    <div class="tag">免 责 声 明 · 全 文</div>
+    <div class="body" id="disclaimerBody">加载中…</div>
+    <div class="author">作者 · 长安宁</div>
+    <div class="btns"><button onclick="closeDisclaimer()">关 闭</button></div>
+  </div>
+</div>
+
+<script>
+const API = location.origin;
+document.getElementById('announce').classList.add('show');
+
+function closeAnnounce(){ document.getElementById('announce').classList.remove('show'); }
+function openDisclaimer(){
+  document.getElementById('disclaimer').classList.add('show');
+  fetch(API+'/api/disclaimer').then(r=>r.text()).then(t=>{
+    document.getElementById('disclaimerBody').textContent = t;
+  }).catch(()=>{ document.getElementById('disclaimerBody').textContent='加载失败'; });
+}
+function closeDisclaimer(){ document.getElementById('disclaimer').classList.remove('show'); }
+
+function copyAddr(){
+  const t = document.getElementById('addr').textContent;
+  navigator.clipboard.writeText(t).then(()=>toast('已复制'));
+}
+function copySnippet(){
+  navigator.clipboard.writeText(document.getElementById('snippet').textContent).then(()=>toast('已复制'));
+}
+function toast(msg){
+  const d=document.createElement('div');
+  d.textContent=msg;
+  d.style.cssText='position:fixed;left:50%;top:34px;transform:translateX(-50%);background:#123;border:1px solid rgba(61,220,151,.4);color:#3DDC97;padding:9px 18px;border-radius:10px;font-size:13px;z-index:99';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),1400);
+}
+function shutdown(){
+  if(!confirm('确定停止服务并退出？停止后客户端将无法连接。')) return;
+  fetch(API+'/api/shutdown',{method:'POST'}).then(()=>{
+    document.getElementById('state').textContent='已停止';
+    document.querySelector('.dot').style.background='#7C8FA5';
+    document.querySelector('.dot').style.boxShadow='none';
+  });
+}
+function openPanel(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+function fmtUp(s){
+  if(s<60) return s+'s';
+  if(s<3600) return Math.floor(s/60)+'m';
+  return Math.floor(s/3600)+'h'+Math.floor((s%3600)/60)+'m';
+}
+let port=18765;
+function refresh(){
+  fetch(API+'/api/status').then(r=>r.json()).then(d=>{
+    port=d.port;
+    const host = (location.hostname==='0.0.0.0'?'127.0.0.1':location.hostname);
+    const mcp = 'http://'+host+':'+d.port+'/mcp';
+    document.getElementById('addr').textContent = mcp;
+    document.getElementById('s-tools').textContent = d.tools.length;
+    document.getElementById('s-req').textContent = d.requests;
+    document.getElementById('s-call').textContent = d.calls;
+    document.getElementById('s-up').textContent = fmtUp(d.uptime);
+    document.getElementById('snippet').innerHTML =
+      '<span class="k">"mcpServers"</span>: {\n' +
+      '  <span class="k">"ana-public"</span>: {\n' +
+      '    <span class="k">"type"</span>: <span class="v">"streamable-http"</span>,\n' +
+      '    <span class="k">"url"</span>: <span class="v">"'+mcp+'"</span>\n' +
+      '  }\n}';
+    const chips = d.tools.map(t=>'<span class="chip" title="'+(t.description||'').replace(/"/g,'&quot;')+'">'+t.name+'</span>').join('');
+    document.getElementById('toolChips').innerHTML = chips || '<span class="chip" style="opacity:.5">无</span>';
+    if(d.external && d.external.length){
+      document.getElementById('extChips').innerHTML = d.external.map(x=>'<span class="chip ext">'+x.name+'</span>').join('');
+    }
+    const rows = (d.logs||[]).slice().reverse().map(l=>{
+      const ok = l.ok ? 'ok':'bad';
+      const label = l.tool ? (l.method+' · '+l.tool) : l.method;
+      return '<div class="log"><span class="t">'+l.time+'</span><span class="m '+ok+'">'+label+'</span><span class="ms">'+(l.ms||0)+'ms</span></div>';
+    }).join('');
+    document.getElementById('logs').innerHTML = rows || '<div class="log"><span class="t">--:--:--</span><span class="m">等待客户端连接…</span><span class="ms"></span></div>';
+  }).catch(()=>{});
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
