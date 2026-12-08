@@ -5,6 +5,8 @@
 
 作者：**长安宁** · 版本 **0.0.1**
 
+<img src="docs/screenshot.jpg" width="900" alt="ANA 工具台控制面板">
+
 ---
 
 ## 这是什么
