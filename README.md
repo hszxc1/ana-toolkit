@@ -97,7 +97,7 @@ http://127.0.0.1:18765/mcp
 这样仓库能独立编译，也不重分发第三方 GPL 组件。
 
 ```bash
-git clone https://github.com/<你的用户名>/ana-toolkit.git
+git clone https://github.com/hszxc1/ana-toolkit.git
 cd ana-toolkit
 go build -trimpath -ldflags "-s -w" -o ANA-Toolkit.exe .
 ```
