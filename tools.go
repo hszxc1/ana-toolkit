@@ -524,6 +524,15 @@ func tToolRun(a map[string]any) (any, error) {
 		}
 	}
 	if !allowed {
+		for _, c := range cliRegistry {
+			if strings.EqualFold(c.Tool, name) {
+				allowed = true
+				name = c.Tool
+				break
+			}
+		}
+	}
+	if !allowed {
 		return map[string]any{"ok": false, "output": "公开版只允许调用: " + strings.Join(externalWhitelist, ", ")}, nil
 	}
 	if _, isPack := packs[strings.ToLower(name)]; isPack {
@@ -878,5 +887,5 @@ func init() {
 		{Name: "nuclei", Desc: "内置 Nuclei 扫描引擎（v3.11.1 + 1.4 万模板，免安装）：漏洞扫描、技术指纹、指纹识别", Schema: schema(map[string]any{"action": S("scan=扫描（默认）；check=检查引擎与模板；version=版本；update_templates=重解压内置模板"), "target": S("单个目标，如 https://example.com"), "targets": S("多目标，逗号或换行分隔"), "severity": S("默认 critical,high,medium,low"), "tags": S("按标签筛选，如 cve,rce,tech"), "exclude_tags": S("排除标签"), "template": S("指定模板路径或 ID，留空用内置全库"), "rate_limit": I("每秒请求数，默认 150"), "concurrency": I("并发模板数，默认 25"), "timeout": I("单请求超时秒，默认 10"), "max_time": I("整体超时秒，默认 300"), "extra": S("附加原始参数，如 -header \"X: 1\"")}), Fn: tNuclei},
 		{Name: "bypass_behinder", Desc: "启动 ByPassBehinder（冰蝎 WebShell 免杀生成，Tas9er）", Schema: schema(map[string]any{"action": S("launch=开窗口（默认）；generate=自动生成；run=命令行执行；check=只检查文件"), "args": S("action=run 时的参数"), "timeout": I("action=run 的超时秒数，默认 120"), "type": S("generate 时选：1/asp、2/aspx、3/php、4/jsp、5/jspx、6/all"), "password": S("generate 时可选，默认 Tas9er"), "dir": S("generate 输出目录，留空自动"), "wait": I("generate 等待秒数，默认 6")}), Fn: tByPassBehinder},
 	}
-	registry = append(registry, packTools()...)
+	registry = append(registry, cliTools()...)
 }
