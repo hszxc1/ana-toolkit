@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"time"
@@ -113,6 +114,15 @@ func handlePanel(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleBG(w http.ResponseWriter, r *http.Request) {
+	// exe 同级目录若放了 bg.webp，优先用它（换图不必重新编译）
+	if exe, err := os.Executable(); err == nil {
+		if b, err := os.ReadFile(filepath.Join(filepath.Dir(exe), "bg.webp")); err == nil {
+			w.Header().Set("Content-Type", "image/webp")
+			w.Header().Set("Cache-Control", "no-cache")
+			w.Write(b)
+			return
+		}
+	}
 	b, err := assets.ReadFile("ui/bg.webp")
 	if err != nil {
 		http.NotFound(w, r)
