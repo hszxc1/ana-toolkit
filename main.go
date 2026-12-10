@@ -18,7 +18,7 @@ import (
 var assets embed.FS
 
 var (
-	version   = "0.0.3"
+	version   = "0.0.2"
 	serverTag = "ANA工具台"
 	startAt   = time.Now()
 )
