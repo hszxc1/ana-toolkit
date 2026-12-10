@@ -268,7 +268,7 @@
   /* ── 弹层 ──────────────────────────────────────────── */
   .mask{
     position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; padding:22px;
-    background:rgba(4,11,22,.55);
+    background:rgba(4,11,22,.42);
     backdrop-filter:blur(14px) saturate(120%); -webkit-backdrop-filter:blur(14px) saturate(120%);
   }
   .mask.show{display:flex; animation:fade .25s var(--ease)}
@@ -281,9 +281,13 @@
     box-shadow:0 40px 100px -30px rgba(0,4,12,.95), inset 0 1px 0 rgba(255,255,255,.38);
     animation:rise .3s var(--ease);
   }
+  .modal::before{
+    content:""; position:absolute; left:18px; right:18px; top:0; height:1px; pointer-events:none;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+  }
   @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
   .modal .tag{font-size:10.5px; letter-spacing:.36em; color:var(--ice)}
-  .modal p{margin-top:16px; font-size:14px; line-height:2.05; color:#E2F0FB; white-space:pre-wrap}
+  .modal p{margin-top:16px; font-size:14px; line-height:2.15; letter-spacing:.01em; color:#E2F0FB; white-space:pre-wrap}
   .modal .author{margin-top:18px; font-size:11px; letter-spacing:.18em; color:var(--dim2)}
   .modal .btns{margin-top:20px}
   .modal .btns .btn{width:100%; padding:13px}
