@@ -13,11 +13,11 @@ import (
 	"time"
 )
 
-//go:embed ui/panel.html ui/disclaimer.md
+//go:embed ui/panel.html ui/disclaimer.md ui/bg.webp
 var assets embed.FS
 
 var (
-	version   = "0.0.2"
+	version   = "0.0.3"
 	serverTag = "ANA工具台"
 	startAt   = time.Now()
 )
@@ -50,6 +50,7 @@ func main() {
 	mux.HandleFunc("/", handlePanel)
 	mux.HandleFunc("/api/status", handleStatus)
 	mux.HandleFunc("/api/disclaimer", handleDisclaimer)
+	mux.HandleFunc("/bg.webp", handleBG)
 	mux.HandleFunc("/api/shutdown", handleShutdown)
 	mux.HandleFunc("/mcp", handleMCP)
 	mux.HandleFunc("/mcp/", handleMCP)
@@ -108,6 +109,17 @@ func handlePanel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Write(b)
+}
+
+func handleBG(w http.ResponseWriter, r *http.Request) {
+	b, err := assets.ReadFile("ui/bg.webp")
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "image/webp")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
 	w.Write(b)
 }
 

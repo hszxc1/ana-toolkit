@@ -1,4 +1,4 @@
-# ANA工具台 · 公开版（PC / Windows）源码 · v0.0.2
+# ANA工具台 · 公开版（PC / Windows）源码 · v0.0.3
 
 作者：长安宁
 
@@ -7,6 +7,8 @@
 > 成品 exe 见 [Releases](../../releases)。仓库内是完整 Go 源码；`assets/` 里只是占位 zip（175 字节），真实工具包随 exe 分发，替换方式见 [`assets/README.md`](assets/README.md)。
 
 ![控制面板](docs/panel.png)
+
+v0.0.3 的变化：控制面板重做为**玻璃拟态**（毛玻璃面板 + 背景羽翼插画 + 高光扫过），页面资源全部嵌进 exe，不联网也能渲染；`/bg.webp` 由内嵌文件直接输出，可自行替换成任意图片。
 
 v0.0.2 的核心变化：把「一个 tool_run 拼字符串」升级成「一工具一函数」的 HexStrike 形态 —— 每个工具都有独立名字、独立参数 schema、结构化结果。
 
