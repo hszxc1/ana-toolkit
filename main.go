@@ -147,7 +147,7 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 	items, total, toolRun := logs.snapshot()
 	tools := []map[string]any{}
 	for _, t := range registry {
-		tools = append(tools, map[string]any{"name": t.Name, "description": t.Desc, "builtin": true})
+		tools = append(tools, map[string]any{"name": t.Name, "description": t.Desc, "builtin": true, "category": categoryOf(t.Name)})
 	}
 	ext := []map[string]any{}
 	if p, ok := findBPB(); ok {
@@ -159,19 +159,20 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, 200, map[string]any{
-		"product":  serverTag,
-		"version":  version,
-		"author":   "长安宁",
-		"uptime":   int(time.Since(startAt).Seconds()),
-		"port":     cfg.Port,
-		"host":     cfg.Host,
-		"token":    cfg.Token != "",
-		"tools":    tools,
-		"external": ext,
-		"requests": total,
-		"calls":    toolRun,
-		"logs":     items,
-		"os":       runtime.GOOS + "/" + runtime.GOARCH,
+		"product":    serverTag,
+		"version":    version,
+		"author":     "长安宁",
+		"uptime":     int(time.Since(startAt).Seconds()),
+		"port":       cfg.Port,
+		"host":       cfg.Host,
+		"token":      cfg.Token != "",
+		"tools":      tools,
+		"categories": categoryOrder,
+		"external":   ext,
+		"requests":   total,
+		"calls":      toolRun,
+		"logs":       items,
+		"os":         runtime.GOOS + "/" + runtime.GOARCH,
 	})
 }
 
